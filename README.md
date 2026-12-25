@@ -1,5 +1,7 @@
 # xs-bagua
 
+![banner](assets/banner.png)
+
 
 **Unify the xs event stream with Bagua epistemics.**
 
