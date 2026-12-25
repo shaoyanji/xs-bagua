@@ -16,8 +16,29 @@ xs cross.stream endpoint client + Bagua epistemic envelope + MCP server
 ## Quick start
 
 ```bash
-go test ./...
+go build -o xsbagua .          # standard library only, Go 1.23+
+go vet ./... && go test ./... -count=1
+
+# append a grounded frame, guard-checked against the last 50 frames of the topic
+./xsbagua append ./store/sock agent.turns --trigram li --provenance out.txt:1 \
+    --evidence-tier eval --holds --guard --body "tests passed"
+./xsbagua cat ./store/sock --topic 'agent.*' --last 20      # prints id, topic, bagua tag
+./xsbagua validate ./store/sock agent.turns                 # exit 2 on guard violation
+./xsbagua explain                                           # trigrams, oracle byte, guards
+
+# MCP server (stateless JSON-RPC at POST /, GET /healthz)
+XS_BAGUA_TOKEN=... ./xsbagua serve --addr 127.0.0.1:8110 --xs ./store/sock
 ```
+
+ADDR is a Unix socket path, `unix:///path`, `http://host:port`, `host:port`, or
+`-` / empty to use `$XS_ADDR`. Exit codes: 0 ok, 1 error, 2 guard violation.
+The client never sends `DELETE /{id}` unless `xsbagua delete ... --allow-delete`
+is used, and refuses appends to runtime-owned `xs.*` topics.
+
+Packages: `bagua` (trigrams, envelope, guards), `xsclient` (store HTTP API),
+`app` (shared append/validate logic), `mcpsrv` (MCP server). Tests run against
+an in-memory fake xs server (`internal/fakexs`) over TCP and a Unix socket; they
+have not been run against a real cross.stream store.
 
 See [`docs/`](docs/) for endpoints and architecture, [`SPEC.md`](SPEC.md) for the
 reviewed build spec, and the [live demo](https://shaoyanji.github.io/xs-bagua/).

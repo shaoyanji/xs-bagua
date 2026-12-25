@@ -1,0 +1,27 @@
+package main
+
+import (
+	"bytes"
+	"sync"
+	"time"
+)
+
+// syncBuf lets a test read output while a server goroutine writes it.
+type syncBuf struct {
+	mu sync.Mutex
+	b  bytes.Buffer
+}
+
+func (s *syncBuf) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.Write(p)
+}
+
+func (s *syncBuf) String() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.String()
+}
+
+func sleep() { time.Sleep(10 * time.Millisecond) }

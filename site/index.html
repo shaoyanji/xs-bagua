@@ -46,7 +46,15 @@ footer { max-width:980px; margin:auto; padding:1.2rem; color:var(--dim); border-
 <pre>POST /append/agent.turns?ttl=forever
 xs-meta: base64({"source":"buffy","subject":"nixconfig:demo","outcome":"done",
   "bagua":{"v":1,"trigram":"li","bits":"101","code":5,
-  "meaning":"evidenced-policy","act":"ground","holds":true,"byte":5}})</pre>
+  "meaning":"evidenced-policy","act":"ground","evidence_tier":"eval","evidence_rank":0,
+  "pareto_parity":false,"holds":true,"byte":133,"provenance":"out.txt:1"},
+  "tag":"[bagua:li:101:5:evidenced-policy:ground]"})</pre>
+<p>byte = code + evidence_rank*8 + (pareto_parity ? 64 : 0) + (holds ? 128 : 0) = 5 + 0 + 0 + 128 = 133</p>
+<h2>CLI</h2>
+<pre>xsbagua append ./store/sock agent.turns --trigram li --provenance out.txt:1 --holds --guard
+xsbagua cat ./store/sock --topic 'agent.*' --last 20 --json
+xsbagua validate ./store/sock agent.turns --limit 50     # exit 2 on guard violation
+xsbagua serve --addr 127.0.0.1:8110 --xs ./store/sock    # MCP over POST /</pre>
 <p><span class="badge">☲ li</span> <span class="badge">☱ dui</span> <span class="badge">☳ zhen</span> <span class="badge">☵ kan</span></p>
 <table><tr><th>Trigger</th><th>Guard</th></tr>
 <tr><td>qian ☰</td><td>requires li or dui; blocked by kan/xun</td></tr>
